@@ -1,0 +1,8 @@
+Flask
+boto3
+opencv-python
+mediapipe
+scikit-learn
+numpy
+pandas
+reportlab

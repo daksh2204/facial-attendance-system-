@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Attendance Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <div class="container my-4">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark nav-gradient">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+          <i class="fas fa-user-check me-2"></i>Digital Attendance
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="ms-auto d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-light" href="/add_student">
+              <i class="fas fa-user-plus me-1"></i>Add Student
+            </a>
+            <a class="btn btn-outline-light" href="/mark_attendance">
+              <i class="fas fa-camera me-1"></i>Mark Attendance
+            </a>
+            <a class="btn btn-outline-light" href="/manage_students">
+              <i class="fas fa-users-cog me-1"></i>Manage
+            </a>
+            <a class="btn btn-outline-light" href="/attendance_record">
+              <i class="fas fa-clipboard-list me-1"></i>Records
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4 fade-in">
+      <div class="col-md-3 col-sm-6">
+        <div class="glass-card p-3 text-center">
+          <div class="stat-card">
+            <i class="fas fa-users fa-2x mb-2"></i>
+            <div class="stat-value" id="totalStudents">0</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="glass-card p-3 text-center">
+          <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <i class="fas fa-check-circle fa-2x mb-2"></i>
+            <div class="stat-value" id="todayAttendance">0</div>
+            <div class="stat-label">Today's Attendance</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="glass-card p-3 text-center">
+          <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <i class="fas fa-percentage fa-2x mb-2"></i>
+            <div class="stat-value" id="attendanceRate">0%</div>
+            <div class="stat-label">Attendance Rate</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="glass-card p-3 text-center">
+          <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+            <i class="fas fa-database fa-2x mb-2"></i>
+            <div class="stat-value" id="totalRecords">0</div>
+            <div class="stat-label">Total Records</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row g-4">
+      <!-- Quick Actions -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 scale-in">
+          <h5 class="mb-3">
+            <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+          </h5>
+          <p class="small text-muted mb-3">Manage students and attendance efficiently</p>
+          <div class="d-grid gap-3">
+            <a class="btn btn-primary" href="/add_student">
+              <i class="fas fa-user-plus me-2"></i>Add New Student
+            </a>
+            <a class="btn btn-success" href="/mark_attendance">
+              <i class="fas fa-camera me-2"></i>Mark Attendance
+            </a>
+            <a class="btn btn-warning" href="/manage_students">
+              <i class="fas fa-users-cog me-2"></i>Manage Students
+            </a>
+            <a class="btn btn-info text-white" href="/attendance_record">
+              <i class="fas fa-clipboard-list me-2"></i>View Records
+            </a>
+          </div>
+        </div>
+
+        <!-- Model Training -->
+        <div class="glass-card p-4 mt-4 scale-in">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">
+              <i class="fas fa-brain text-primary me-2"></i>Train Model
+            </h5>
+            <button id="trainBtn" class="btn btn-sm btn-primary">
+              <i class="fas fa-play me-1"></i>Start
+            </button>
+          </div>
+          <div class="progress mb-2" style="height:32px;">
+            <div id="trainProgress" class="progress-bar" style="width:0%">0%</div>
+          </div>
+          <div id="trainMsg" class="small text-muted">
+            <i class="fas fa-info-circle me-1"></i>Model not trained yet
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="col-lg-8">
+        <div class="glass-card p-4 scale-in">
+          <h5 class="mb-3">
+            <i class="fas fa-chart-line text-success me-2"></i>Attendance Trends (Last 30 Days)
+          </h5>
+          <div class="chart-container" style="position:relative; height:400px;">
+            <canvas id="attendanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row g-4 mt-2">
+      <div class="col-12">
+        <div class="glass-card p-4 fade-in">
+          <h5 class="mb-3">
+            <i class="fas fa-history text-info me-2"></i>Recent Activity
+          </h5>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th><i class="fas fa-hashtag me-1"></i>ID</th>
+                  <th><i class="fas fa-user me-1"></i>Student</th>
+                  <th><i class="fas fa-calendar me-1"></i>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentActivity">
+                <tr>
+                  <td colspan="3" class="text-center text-muted">
+                    <div class="spinner mx-auto my-3"></div>
+                    Loading recent activity...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>
